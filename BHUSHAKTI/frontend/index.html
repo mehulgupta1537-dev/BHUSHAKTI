@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BHUSHAKTI v3 — 3D Landslide Screening Intelligence · India</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M16 6L6 11l10 5 10-5-10-5zM6 21l10 5 10-5M6 16l10 5 10-5' fill='none' stroke='%23f4f1ea' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<!-- Editorial Display + Precision Sans + Tabular Mono Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+
+<!-- Local Vendor & Studio Stylesheets -->
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/styles.css?v=10">
+<link rel="stylesheet" href="/additions.css?v=10">
+
+<!-- Local Vendor & Modular Application Scripts -->
+<script defer src="/vendor/three.min.js"></script>
+<script defer src="/vendor/leaflet.js"></script>
+<script defer src="/vendor/maplibre-gl.js"></script>
+<script defer src="/vendor/chart.umd.min.js"></script>
+<script defer src="/bg-scene.js?v=10"></script>
+<script defer src="/earth-3d.js?v=10"></script>
+<script defer src="/app.js?v=10"></script>
+</head>
+<body data-act="0">
+
+<a class="skip-link visually-hidden" href="#mainContent">Skip to main content</a>
+
+<!-- Top Scroll Progress Hairline -->
+<div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar" id="scrollProgressBar"></div></div>
+
+<!-- Subtle Tonal Studio Backdrop -->
+<div id="ambientStage" class="ambient-stage" aria-hidden="true"></div>
+
+<!-- Full-Viewport GPU Shader 3D Studio Background -->
+<canvas id="sceneBg" aria-hidden="true"></canvas>
+
+<!-- Safety Prototype Banner -->
+<div class="safety-banner" role="note">
+  <div class="safety-inner">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span><strong>Research prototype.</strong> Not an official warning system. A low score does not mean "safe". Follow NDMA, SDMAs, IMD, GSI and local authorities.</span>
+  </div>
+</div>
+
+<!-- Sticky Frosted Porcelain Pill Header -->
+<header id="mainHeader">
+  <div class="header-shell">
+    <a class="brand" href="#overview" aria-label="BHUSHAKTI home">
+      <div class="logo-wrap">
+        <div class="logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <span class="brand-name">BHUSHAKTI</span>
+        <span class="brand-sub">3D Landslide Intelligence · India</span>
+      </div>
+    </a>
+
+    <nav id="sectionNav" class="nav-pill-bar" aria-label="Primary">
+      <a href="#overview" data-section="overview" aria-current="true">Overview</a>
+      <a href="#command" data-section="command">3D Map</a>
+      <a href="#telemetry" data-section="telemetry">Weather</a>
+      <a href="#location" data-section="location">Lookup</a>
+      <a href="#simulate" data-section="simulate">Simulator</a>
+      <a href="#alerts" data-section="alerts">Alerts</a>
+      <a href="#official" data-section="official">Feeds</a>
+      <a href="#sensors" data-section="sensors">Sensors</a>
+      <a href="#reports" data-section="reports">Reports</a>
+      <a href="#model" data-section="model">Sources</a>
+    </nav>
+
+    <div class="header-actions">
+      <span id="liveBadge" class="badge neutral">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Connecting…</span>
+      </span>
+      <button type="button" class="btn-glass btn-sm" id="viewModeBtn" title="Switch between full scroll journey and single-section focus">
+        Focus
+      </button>
+      <button type="button" class="btn-primary btn-sm" id="refreshBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Right-Edge Vertical Chapter Indicator Dots -->
+<aside id="scrollRail" class="scroll-rail" aria-label="Scroll chapters">
+  <div class="rail-track"><div class="rail-fill" id="railFill"></div></div>
+  <ol class="rail-list" id="railList"></ol>
+</aside>
+
+<main id="mainContent" tabindex="-1">
+
+<!-- ===== ACT I: EDITORIAL HERO & NATIONAL OVERVIEW ===== -->
+<section id="overview" class="chapter hero-chapter" data-act="0" data-morph="terrain">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span>LIVE ENVIRONMENTAL SCREENING · INDIA</p>
+      <h1 class="hero-title">Terrain intelligence that <em>moves</em> with the landscape.</h1>
+      <p class="hero-lead">Real-time Open-Meteo hydrology, Google Earth-grade 3D terrain elevation, ISRO Bhuvan landslide &amp; watershed layers, NASA POWER &amp; EONET observations, ESA WorldCover canopy proxies, USGS seismicity, and official IMD/NDMA feeds across 30 Himalayan &amp; Western Ghats corridors.</p>
+      <div class="hero-actions">
+        <a href="#command" class="btn-primary btn-lg">
+          <span>Explore 3D Command Map</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a href="#telemetry" class="btn-glass btn-lg">All 30 Weather Series</a>
+        <a href="#location" class="btn-glass btn-lg">Check Any Coordinate</a>
+      </div>
+      <div class="hero-hint">
+        <span class="hint-dot" aria-hidden="true"></span>
+        <span>Move cursor or scroll down to sculpt the 3D filament field and shift editorial chapters</span>
+      </div>
+    </div>
+
+    <div class="hero-telemetry-card panel glass-panel">
+      <div class="card-head">
+        <div>
+          <span class="mono-label">NATIONAL TELEMETRY SNAPSHOT</span>
+          <h2 class="card-title-sm">Live Corridor Summary</h2>
+        </div>
+        <span class="badge live" id="heroLivePill">Live Grid</span>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="hero-top-corridors" id="heroTopCorridors"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACT II: COMMAND CENTRE & 3D EARTH / GOOGLE MAPS ===== -->
+<section id="command" class="chapter" data-act="1" data-morph="filaments">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>02 · NATIONAL OVERVIEW &amp; 3D VISUALIZATION</p>
+      <h2 class="section-title">Command Centre &amp; 3D Earth Twin</h2>
+      <p class="section-desc">Switch seamlessly between the 2D tactical map with ISRO/NASA overlays, continuous MapLibre GL 3D satellite relief terrain, and Google Maps 3D views for any corridor or custom coordinate.</p>
+    </div>
+    <div class="legend" aria-label="Risk band legend">
+      <span><i class="dot Low"></i>Low &lt;25</span>
+      <span><i class="dot Watch"></i>Watch 25–49</span>
+      <span><i class="dot Warning"></i>Warning 50–74</span>
+      <span><i class="dot Critical"></i>Critical ≥75</span>
+    </div>
+  </div>
+
+  <div class="command-grid">
+    <div class="panel glass-panel map-panel">
+      <div class="map-toolbar">
+        <div class="map-view-toggle" role="group" aria-label="Map view mode">
+          <button type="button" class="map-toggle-btn active" id="btn2DMap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+            <span>2D Map</span>
+          </button>
+          <button type="button" class="map-toggle-btn" id="btn3DTerrain">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+            <span>3D Earth View</span>
+          </button>
+          <button type="button" class="map-toggle-btn" id="btnGoogle3D">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Google Maps 3D</span>
+          </button>
+        </div>
+
+        <div class="map-sub-actions" id="mapSubActions">
+          <label class="sr-only" for="leafletLayerSelect">2D map base layer</label>
+          <select id="leafletLayerSelect" class="mini-select" aria-label="2D map base layer">
+            <option value="light">Carto Light</option>
+            <option value="osm">OpenStreetMap</option>
+            <option value="topo">OpenTopoMap</option>
+            <option value="satellite">Esri Satellite</option>
+            <option value="dark">Carto Dark</option>
+          </select>
+          <label class="sr-only" for="mapOverlaySelect">Satellite overlay</label>
+          <select id="mapOverlaySelect" class="mini-select" aria-label="Satellite overlay">
+            <option value="none">Overlay: None</option>
+            <option value="isro-landslide">ISRO Bhuvan Landslides</option>
+            <option value="isro-watershed">ISRO Watersheds</option>
+            <option value="nasa-imerg">NASA GPM Rain</option>
+          </select>
+          <a id="gmapsDirectLink" class="btn-glass btn-xs" href="https://www.google.com/maps/@27.33000,88.61000,1800a,35y,39.5t/data=!3m1!1e3" target="_blank" rel="noopener">
+            Google Maps 3D ↗
+          </a>
+          <a id="gearthDirectLink" class="btn-glass btn-xs" href="https://earth.google.com/web/@27.33000,88.61000,1500a,3500d,35y,0h,60t,0r" target="_blank" rel="noopener">
+            Google Earth 3D ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Mode 1: 2D Leaflet Map -->
+      <div id="map" class="map-container"></div>
+
+      <!-- Mode 2: Google Earth-Grade MapLibre GL JS 3D Terrain -->
+      <div id="terrain3dWrap" class="map-container terrain3d-wrap" hidden>
+        <div id="earth3dContainer" class="earth3d-container"></div>
+        <div class="terrain3d-hud">
+          <div class="terrain3d-badge">
+            <span class="mono-label">3D EARTH · TERRARIUM DEM + SATELLITE</span>
+            <strong id="terrain3dTitle">Select a zone to render 3D Earth view</strong>
+            <span class="muted small" id="terrain3dStats">Drag to pan · Right-drag to tilt · Scroll to zoom</span>
+          </div>
+          <div class="terrain3d-controls">
+            <label class="sr-only" for="earthStyleSelect">3D Earth imagery</label>
+            <select id="earthStyleSelect" class="mini-select" aria-label="3D Earth imagery">
+              <option value="satellite-hybrid">Satellite + Labels</option>
+              <option value="satellite">Pure Satellite</option>
+              <option value="topo-3d">Topographic 3D</option>
+            </select>
+            <button type="button" class="btn-glass btn-xs" id="earthIsroToggle">ISRO Landslides: Off</button>
+            <button type="button" class="btn-glass btn-xs" id="earthNasaToggle">NASA Rain: Off</button>
+            <button type="button" class="btn-glass btn-xs" id="terrainExagBtn">Relief 1.6×</button>
+            <button type="button" class="btn-glass btn-xs" id="terrainTiltBtn">Tilt 64°</button>
+            <button type="button" class="btn-glass btn-xs" id="terrainOrbitBtn">Orbit: Off</button>
+            <button type="button" class="btn-glass btn-xs" id="terrainResetNorthBtn">Reset North</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 3: Google Maps 3D / Satellite Stage -->
+      <div id="google3dWrap" class="map-container google3d-wrap" hidden>
+        <div class="gmaps-top-bar">
+          <div class="gmaps-status-text" id="gmapsStatusText">Google Satellite &amp; 3D Launcher</div>
+          <div class="gmaps-toolbar-btns">
+            <button type="button" class="btn-glass btn-xs" id="gmapsOrbitBtn" hidden>3D Orbit Flyover</button>
+            <button type="button" class="btn-glass btn-xs" id="gmapsTiltBtn" hidden>Tilt 67.5°</button>
+            <button type="button" class="btn-glass btn-xs" id="gmapsResetBtn" hidden>Reset North</button>
+            <button type="button" class="btn-glass btn-xs" id="gmapsKeyToggleBtn">API Key Settings</button>
+          </div>
+        </div>
+
+        <!-- Optional API Key Popover Form -->
+        <div id="gmapsKeyDrawer" class="gmaps-key-drawer" hidden>
+          <p class="small">Enter a Google Maps JavaScript API key (with <strong>Map Tiles API / 3D Maps</strong> enabled) to render embedded <strong>Photorealistic 3D Tiles</strong> directly below, or use the built-in 3D Earth View + Google Maps/Earth 3D links with zero key.</p>
+          <form id="gmapsKeyForm" class="inline-form">
+            <input id="gmapsKeyInput" type="password" placeholder="AIzaSy... (stored locally in your browser)" autocomplete="off" aria-label="Google Maps JavaScript API key">
+            <button type="submit" class="btn-primary btn-xs">Activate 3D</button>
+            <button type="button" class="btn-glass btn-xs" id="gmapsKeyClearBtn">Clear</button>
+          </form>
+        </div>
+
+        <!-- Embedded Photorealistic Google Maps 3D container -->
+        <div id="gmp3dHost" class="gmp3d-host" hidden></div>
+
+        <!-- Zero-key Google Satellite Embed + 3D Fly-To Bridge -->
+        <div id="gmapsFallbackHost" class="gmaps-fallback-host">
+          <iframe id="gmapsSatFrame" title="Google Maps Satellite Preview" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="gmaps-3d-bridge-bar">
+            <div class="gmaps-bridge-info">
+              <span class="mono-label">GOOGLE 3D VIEWPORT BRIDGE</span>
+              <strong id="gmapsOverlayZone">NH-10 / Gangtok corridor</strong>
+            </div>
+            <div class="button-row" style="margin-top:0">
+              <a id="gmapsOverlayMapsLink" class="btn-primary btn-xs" href="https://www.google.com/maps/@27.33000,88.61000,1800a,35y,39.5t/data=!3m1!1e3" target="_blank" rel="noopener">Open Google Maps 3D ↗</a>
+              <a id="gmapsOverlayEarthLink" class="btn-glass btn-xs" href="https://earth.google.com/web/@27.33000,88.61000,1500a,3500d,35y,0h,60t,0r" target="_blank" rel="noopener">Open Google Earth 3D ↗</a>
+              <button type="button" class="btn-glass btn-xs" id="gmapsSwitchTerrainBtn">Open 3D Earth View</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-foot">
+        <span id="mapAttribution">Tiles © Carto / OpenStreetMap / Esri World Imagery · DEM © AWS Terrarium / NASA SRTM · ISRO Bhuvan &amp; NASA GIBS overlays</span>
+      </div>
+    </div>
+
+    <aside class="panel glass-panel priority-panel">
+      <div class="panel-title">
+        <div>
+          <h3>Priority Reference Points</h3>
+          <span class="muted small" id="zoneCount">Loading…</span>
+        </div>
+      </div>
+      <div class="priority-filters">
+        <input id="zoneSearchInput" type="search" placeholder="Filter by town, state, or region…" aria-label="Filter reference points">
+        <div class="band-filter-pills" id="bandFilterPills" role="group" aria-label="Filter by risk band">
+          <button type="button" class="pill-chip active" data-band="ALL">All</button>
+          <button type="button" class="pill-chip" data-band="Watch+">Watch+</button>
+          <button type="button" class="pill-chip" data-band="Low">Low</button>
+        </div>
+      </div>
+      <div id="priority" class="priority" tabindex="0" aria-label="Reference points list"></div>
+    </aside>
+  </div>
+
+  <div id="zoneDetail" class="panel glass-panel detail-panel" hidden></div>
+  <div id="sourceErrors" class="notice" hidden></div>
+</section>
+
+<!-- ===== ACT III: WEATHER SERIES (EVERY LOCATION + COMPARE + ALL 30 RANKED) ===== -->
+<section id="telemetry" class="chapter" data-act="2" data-morph="torus">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>03 · ENVIRONMENTAL TIME SERIES — ALL LOCATIONS</p>
+      <h2 class="section-title">Weather-Model Series Across Every Corridor</h2>
+      <p class="section-desc" id="teleNote">Loading cached live series for all 30 corridors…</p>
+    </div>
+    <div class="map-view-toggle" id="teleModeSwitch" role="group" aria-label="Weather series view mode">
+      <button type="button" class="map-toggle-btn active" data-tele-mode="single">Single Corridor</button>
+      <button type="button" class="map-toggle-btn" data-tele-mode="compare">Compare (Up to 5)</button>
+      <button type="button" class="map-toggle-btn" data-tele-mode="all30">All 30 Ranked</button>
+    </div>
+  </div>
+
+  <div class="panel glass-panel telemetry-toolbar">
+    <div class="telemetry-controls-grid">
+      <div class="control-block">
+        <label for="telemetryZoneSearch">Filter locations</label>
+        <input id="telemetryZoneSearch" type="search" placeholder="Town or state (e.g. Wayanad)…">
+      </div>
+      <div class="control-block" id="telemetryZoneSelectControl">
+        <label for="telemetryZoneSelect">Inspect 7-day hourly series</label>
+        <select id="telemetryZoneSelect" class="zone-select" name="telemetry_zone">
+          <option value="">Loading all locations…</option>
+        </select>
+      </div>
+      <div class="control-block">
+        <label for="telemetrySortSelect">Sort all locations by</label>
+        <select id="telemetrySortSelect" class="zone-select" aria-label="Sort monitored locations">
+          <option value="risk">Risk Score (High → Low)</option>
+          <option value="rain7d">7-Day Rainfall (High → Low)</option>
+          <option value="rain24h">24h Rainfall (High → Low)</option>
+          <option value="moisture">Surface Moisture (High → Low)</option>
+          <option value="name">Alphabetical (A → Z)</option>
+        </select>
+      </div>
+      <div class="control-block telemetry-kpis" id="telemetrySummaryKpis"></div>
+    </div>
+
+    <!-- Compare Mode Helper Strip -->
+    <div id="teleCompareBar" class="tele-compare-bar" hidden>
+      <div class="tele-compare-chips" id="teleCompareChips">Select up to 5 locations below to overlay their 168-hour curves.</div>
+      <div class="button-row" style="margin-top:0">
+        <button type="button" class="btn-glass btn-xs" id="teleCompareTopBtn">Compare Top 4 Rain</button>
+        <button type="button" class="btn-glass btn-xs" id="teleCompareClearBtn">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plain-English Executive Summary Banner for 3rd View (All 30 Ranked) -->
+  <div id="teleAll30Summary" class="all30-summary-banner" hidden></div>
+
+  <div class="two-col mt-sm">
+    <div class="panel glass-panel chart-panel">
+      <div class="card-head">
+        <h3 id="rainChartHeading">Hourly Rainfall (mm/hr)</h3>
+        <span class="badge neutral" id="rainZoneBadge">—</span>
+      </div>
+      <p class="muted small" id="rainNote" aria-live="polite"></p>
+      <div class="chart-box"><canvas id="rainChart"></canvas></div>
+    </div>
+    <div class="panel glass-panel chart-panel">
+      <div class="card-head">
+        <h3 id="soilChartHeading">Surface Volumetric Moisture (% vol)</h3>
+        <span class="badge neutral" id="soilZoneBadge">—</span>
+      </div>
+      <p class="muted small" id="soilNote">0–7 cm weather-model volumetric soil moisture (not percent saturation).</p>
+      <div class="chart-box"><canvas id="soilChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Scannable All-30 Comparison Matrix Table -->
+  <div id="teleAll30TableWrap" class="panel glass-panel mt-sm" hidden></div>
+
+  <div id="sensorTelemetry"></div>
+
+  <div class="panel glass-panel mt-sm">
+    <div class="card-head">
+      <div>
+        <h3>All Monitored Locations — Live Weather Directory</h3>
+        <p class="muted small" id="telemetryGridHint">Click any location card to inspect its 168-hour rainfall &amp; moisture series, or click "+ Compare" to overlay multiple corridors.</p>
+      </div>
+      <span class="muted small" id="telemetryGridCount">30 locations</span>
+    </div>
+    <div id="telemetryLocationGrid" class="telemetry-grid"></div>
+  </div>
+
+  <p class="notice">These are weather-model values (Open-Meteo). Fresh readings from registered physical sensors are kept separately and can override compatible rainfall/moisture inputs for their assigned reference point.</p>
+</section>
+
+<!-- ===== ACT III-B: ANY-LOCATION 3D CHECK ===== -->
+<section id="location" class="chapter deferred-chapter" data-act="2" data-morph="torus">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>04 · ANY-LOCATION LOOKUP</p>
+      <h2 class="section-title">Check Any Location in India</h2>
+      <p class="section-desc">Search any Indian town or enter coordinates to retrieve live weather, 30m DEM slope, ISRO Bhuvan landslide inventory &amp; watersheds, NASA POWER hydrology &amp; EONET events, USGS seismicity, ESA vegetation, and 3D views.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel glass-panel">
+      <h3>Find a place</h3>
+      <form id="searchForm" class="inline-form">
+        <input id="placeQuery" placeholder="e.g. Wayanad, Joshimath, Munnar" required minlength="2" aria-label="Place name in India">
+        <button type="submit" class="btn-primary">Search</button>
+      </form>
+      <div id="searchResults"></div>
+
+      <h3 class="mt">Or use coordinates</h3>
+      <form id="coordForm">
+        <div class="field-row">
+          <label>Latitude<input id="lat" type="number" step="any" min="6" max="37.5" value="27.33" required></label>
+          <label>Longitude<input id="lon" type="number" step="any" min="68" max="97.5" value="88.61" required></label>
+        </div>
+        <label>Label<input id="locName" value="Custom location" maxlength="120"></label>
+        <button type="submit" class="btn-primary mt-xs">Assess location</button>
+      </form>
+      <p class="muted small mt-xs">Coverage box: 6–37.5°N, 68–97.5°E. DEM/satellite grids may not resolve a specific building or road cut.</p>
+    </div>
+
+    <div class="panel glass-panel" id="locationResult">
+      <div class="empty">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.45" aria-hidden="true"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+        <p>Search or assess a location to see live weather, ISRO Bhuvan &amp; NASA Earth observations, 3D Earth view, and Google Maps 3D links.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACT IV: WHAT-IF RISK SIMULATOR ===== -->
+<section id="simulate" class="chapter deferred-chapter" data-act="3" data-morph="torus">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>05 · INTERACTIVE WHAT-IF ANALYSIS</p>
+      <h2 class="section-title">Screening Risk Simulator</h2>
+      <p class="section-desc">Adjust hydrological and terrain sliders to see the transparent screening heuristic alongside the synthetic-data XGBoost comparison—and watch the 3D studio sculpture respond live.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel glass-panel">
+      <div class="preset-row">
+        <button type="button" class="btn-glass btn-sm" data-preset="calm">Dry / gentle slope</button>
+        <button type="button" class="btn-glass btn-sm" data-preset="storm">Wet / steep slope</button>
+      </div>
+      <div id="simForm"></div>
+      <button type="button" class="btn-primary mt-sm" id="simulateBtn">Estimate screening score</button>
+    </div>
+    <div class="panel glass-panel" id="simResult">
+      <div class="empty"><p>Adjust inputs and estimate.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACT IV-B: REVIEW QUEUE & OFFICIAL CONTEXT ===== -->
+<section id="alerts" class="chapter deferred-chapter" data-act="3" data-morph="constellation">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>06 · REVIEW QUEUE</p>
+      <h2 class="section-title">Elevated Screening Scores</h2>
+      <p class="section-desc">Warning/Critical rows can be acknowledged locally or dispatched through configured delivery channels (disabled until authorized settings are supplied).</p>
+    </div>
+  </div>
+  <div id="deliveryStatus" class="notice"></div>
+  <div id="alertList" class="cards mt-sm"></div>
+  <h3 class="mt">Recent delivery attempts</h3>
+  <div id="deliveryList" class="cards mt-xs"></div>
+</section>
+
+<section id="official" class="chapter deferred-chapter" data-act="3" data-morph="constellation">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>07 · OFFICIAL CONTEXT</p>
+      <h2 class="section-title">IMD, NDMA/SDMA &amp; GSI Feeds</h2>
+      <p class="section-desc">Public official alerts and GSI bulletin status displayed as authoritative context. Filtered to English by default; switch language below to inspect regional-language bulletins.</p>
+    </div>
+    <div class="official-actions">
+      <span id="officialLangBadge" class="badge neutral">English only</span>
+      <label class="sr-only" for="officialLanguageSelect">Choose language</label>
+      <select id="officialLanguageSelect" class="mini-select zone-select" aria-label="Choose official alert language">
+        <option value="English">English only</option>
+      </select>
+      <input id="officialFilterInput" type="search" placeholder="Search state or keyword…" aria-label="Filter official alerts">
+      <button type="button" class="btn-glass btn-sm" id="officialRefresh">↻ Refresh official feeds</button>
+    </div>
+  </div>
+  <div id="officialMeta" class="notice" hidden></div>
+  <div id="officialList" class="cards mt-sm"></div>
+</section>
+
+<!-- ===== ACT V: PHYSICAL SENSORS, FIELD REPORTS & SOURCES ===== -->
+<section id="sensors" class="chapter deferred-chapter" data-act="4" data-morph="constellation">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>08 · FIELD INSTRUMENTATION</p>
+      <h2 class="section-title">Physical Sensors &amp; Gateway</h2>
+      <p class="section-desc">Register a rain gauge, soil-moisture probe, piezometer, inclinometer, tiltmeter or crack meter. Fresh rainfall/moisture readings can override model inputs for the assigned zone.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <form class="panel glass-panel" id="sensorForm">
+      <h3>Register or update a sensor</h3>
+      <label>Sensor ID<input name="sensor_id" placeholder="e.g. shimla-rain-01" pattern="[A-Za-z0-9_-]{3,64}" required></label>
+      <label>Name<input name="name" placeholder="Shimla rain gauge" maxlength="120" required></label>
+      <label>Type
+        <select name="sensor_type">
+          <option value="rain_gauge">Rain gauge</option>
+          <option value="soil_moisture">Soil moisture</option>
+          <option value="pore_pressure">Pore pressure / piezometer</option>
+          <option value="inclinometer">Inclinometer</option>
+          <option value="tiltmeter">Tiltmeter</option>
+          <option value="crack_meter">Crack meter</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label>Reference point<select id="sensorZone" name="zone_id"></select></label>
+      <button type="submit" class="btn-primary mt-sm">Save sensor</button>
+      <p class="muted small">For sensors without a reference-point assignment, use the API with latitude and longitude.</p>
+    </form>
+
+    <form class="panel glass-panel" id="readingForm">
+      <h3>Send a test or gateway reading</h3>
+      <label>Sensor<select id="readingSensor" name="sensor_id" required></select></label>
+      <label>Collected at<input id="readingCollectedAt" name="collected_at" type="datetime-local" required></label>
+      <label>Metric
+        <select name="metric">
+          <option value="rainfall_24h">24-hour rainfall</option>
+          <option value="antecedent_rainfall_7d">7-day rainfall</option>
+          <option value="soil_moisture">Soil moisture</option>
+          <option value="pore_pressure">Pore pressure</option>
+          <option value="tilt">Tilt</option>
+          <option value="displacement">Displacement</option>
+          <option value="crack_width">Crack width</option>
+        </select>
+      </label>
+      <div class="field-row">
+        <label>Value<input name="value" type="number" step="any" required></label>
+        <label>Unit<input name="unit" value="mm" maxlength="20" required></label>
+      </div>
+      <button type="submit" class="btn-primary mt-sm">Send reading</button>
+      <p class="muted small">Production gateways can POST JSON to <code>/api/v1/sensors/{sensor_id}/readings</code> with an optional <code>X-Sensor-Token</code>.</p>
+    </form>
+  </div>
+  <div id="sensorList" class="cards mt"></div>
+</section>
+
+<section id="reports" class="chapter deferred-chapter" data-act="4" data-morph="constellation">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>09 · LOCAL OBSERVATIONS</p>
+      <h2 class="section-title">Field Reports</h2>
+      <p class="section-desc">User-submitted field observations persisted in local SQLite. Not verified observations or an official reporting channel.</p>
+    </div>
+  </div>
+  <div class="two-col">
+    <form class="panel glass-panel" id="reportForm">
+      <h3>Add a local report</h3>
+      <label>Location / zone<input name="zone" required maxlength="120"></label>
+      <label>Severity<select name="severity"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+      <label>Observation<textarea name="note" required minlength="3" maxlength="1000" rows="4" placeholder="Cracks, seepage, debris, retaining-wall movement…"></textarea></label>
+      <label>Reporter<input name="reporter" value="Local observer" maxlength="80"></label>
+      <button type="submit" class="btn-primary mt-sm">Save locally</button>
+      <p class="muted small">If there is immediate danger, contact local emergency services / disaster authorities.</p>
+    </form>
+    <div id="reportList" class="cards"></div>
+  </div>
+</section>
+
+<section id="model" class="chapter deferred-chapter" data-act="4" data-morph="constellation">
+  <div class="section-intro">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span>10 · TRANSPARENCY &amp; LIMITATIONS</p>
+      <h2 class="section-title">Model &amp; Data Sources</h2>
+      <p class="section-desc">What is live across Core Environmental Feeds, NASA Earth Observations, ISRO / NRSC Bhuvan &amp; MOSDAC, and Official Indian Bulletins.</p>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="panel glass-panel">
+      <h3>Primary screening method</h3>
+      <p>Weighted environmental indicators, re-normalised over available inputs. Rainfall, 7-day antecedent rainfall and slope are required. WorldCover and HydroSHEDS values are reference-layer proxies, not a site survey.</p>
+      <ul>
+        <li>Bands: Low &lt;25 · Watch 25–49 · Warning 50–74 · Critical ≥75</li>
+        <li>Not calibrated probabilities of landslide occurrence.</li>
+        <li>No claim of real-world predictive accuracy.</li>
+        <li>DEM slope is a ~110 m five-point proxy, not a site investigation.</li>
+      </ul>
+      <h3 class="mt">Synthetic XGBoost comparison</h3>
+      <div id="modelMeta" class="muted">Loading…</div>
+      <button type="button" class="btn-glass btn-sm mt-xs" id="trainBtn">Retrain synthetic model</button>
+    </div>
+    <div class="panel glass-panel">
+      <h3>Data sources and delivery</h3>
+      <div id="sourceList"></div>
+      <div id="deliveryConfig" class="notice"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Bottom-Right Floating HUD: Live Morph Stage & WCAG Motion Control -->
+<div class="motion-hud" role="region" aria-label="Background visualization controls">
+  <span class="hud-dot" aria-hidden="true"></span>
+  <span class="hud-stage" id="hudStageLabel">Terrain Peak</span>
+  <button type="button" class="hud-btn" id="motionToggleBtn">Pause motion</button>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">BHUSHAKTI v3</div>
+    <p>Academic prototype · Live environmental context ≠ certified terrain safety</p>
+  </div>
+</footer>
+
+</body>
+</html>

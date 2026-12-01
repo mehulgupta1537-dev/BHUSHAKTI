@@ -1,0 +1,4 @@
+-r requirements.txt
+earthaccess>=0.10
+h5py>=3.10
+pyproj>=3.6

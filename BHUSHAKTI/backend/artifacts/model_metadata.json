@@ -1,0 +1,21 @@
+{
+  "model_type": "XGBRegressor",
+  "training_data": "synthetic",
+  "features": [
+    "rainfall_24h",
+    "soil_moisture",
+    "slope_angle",
+    "seismic_activity",
+    "vegetation_cover",
+    "drainage_density",
+    "antecedent_rainfall_7d",
+    "elevation"
+  ],
+  "mae": 3.003,
+  "rmse": 3.781,
+  "r2": 0.9208,
+  "train_rows": 960,
+  "test_rows": 240,
+  "real_world_validated": false,
+  "note": "Metrics measure recovery of a synthetic teaching formula, not landslide prediction accuracy."
+}

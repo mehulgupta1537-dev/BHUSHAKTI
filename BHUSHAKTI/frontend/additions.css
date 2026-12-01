@@ -1,0 +1,411 @@
+/* BHUSHAKTI v3 — Light Editorial Studio Additions, Telemetry Matrix & MapLibre Controls */
+
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.button-row .btn, .button-row .btn-primary, .button-row .btn-glass { margin: 0; }
+.panel a:not(.btn-primary):not(.btn-glass) { color: var(--accent-ink); }
+.notice code { overflow-wrap: anywhere; }
+.tile-dark .leaflet-tile-pane { filter: brightness(0.68) invert(1) contrast(1.15) hue-rotate(195deg) saturate(0.45); }
+
+/* Subtle act-aware hairline border tint (in oklab to avoid neutral hue drift) */
+.glass-panel {
+  border-color: color-mix(in oklab, var(--accent) 14%, rgba(22, 22, 21, 0.09));
+}
+.glass-panel:hover {
+  border-color: color-mix(in oklab, var(--accent) 34%, rgba(22, 22, 21, 0.16));
+}
+
+/* Active toggle highlight on 3D HUD & map buttons */
+.terrain3d-controls .btn-glass.active,
+.map-sub-actions .btn-glass.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* 4-column responsive telemetry toolbar (collapses cleanly to 3 cols in All 30 Ranked mode) */
+.telemetry-controls-grid {
+  grid-template-columns: minmax(185px, 1fr) minmax(230px, 1.3fr) minmax(185px, 0.95fr) minmax(300px, 1.45fr);
+}
+.telemetry-controls-grid:has(#telemetryZoneSelectControl[hidden]) {
+  grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) minmax(360px, 1.9fr);
+}
+@media (max-width: 1180px) {
+  .telemetry-controls-grid,
+  .telemetry-controls-grid:has(#telemetryZoneSelectControl[hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .telemetry-controls-grid,
+  .telemetry-controls-grid:has(#telemetryZoneSelectControl[hidden]) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Multi-corridor compare helper bar */
+.tele-compare-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(22, 22, 21, 0.10);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tele-compare-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-control);
+  color: var(--ink);
+}
+.compare-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.compare-chip button {
+  background: none;
+  border: 0;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 0 0 0 2px;
+  font-size: 14px;
+  line-height: 1;
+}
+.compare-chip button:hover { color: var(--ink); }
+
+/* Upgraded location cards in Weather Directory with inline Compare toggle */
+.tele-loc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+}
+.tele-loc-card.comparing {
+  border-color: var(--accent-2);
+  box-shadow: inset 0 0 0 1px rgba(234, 88, 12, 0.32);
+}
+.tele-loc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(22, 22, 21, 0.08);
+}
+.tele-compare-toggle {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-control);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+.tele-compare-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.tele-compare-toggle.added {
+  background: #fff3eb;
+  border-color: #c2410c;
+  color: #9a3412;
+}
+
+/* Chart canvas sizing for Single / Compare / All-30 Ranked horizontal bar charts */
+.chart-box.tall {
+  height: 340px;
+}
+.chart-box.all30-tall {
+  height: 680px;
+}
+
+/* --- All 30 Ranked Summary Banner --- */
+.all30-summary-banner {
+  margin-top: 16px;
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.all30-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.all30-summary-head h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.all30-summary-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  max-width: 78ch;
+}
+
+.all30-summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.all30-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(22, 22, 21, 0.08);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+/* --- All 30 Comparison Matrix Table (Responsive + Sticky Headers) --- */
+#teleAll30TableWrap {
+  padding: 20px 22px;
+}
+
+.table-wrapper,
+#teleAll30TableWrap .table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(580px, 75vh);
+  container-type: inline-size;
+  border: 1px solid rgba(22, 22, 21, 0.10);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-solid);
+}
+
+#teleAll30TableWrap table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+#teleAll30TableWrap thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+#teleAll30TableWrap thead th {
+  background: #f6f3ec;
+  color: var(--ink-secondary);
+  font: 700 11px/1.2 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 11px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(22, 22, 21, 0.16);
+  white-space: nowrap;
+}
+
+#teleAll30TableWrap tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-surface-solid);
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+}
+
+#teleAll30TableWrap tbody th,
+#teleAll30TableWrap tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(22, 22, 21, 0.07);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+#teleAll30TableWrap tbody tr:hover th,
+#teleAll30TableWrap tbody tr:hover td {
+  background: #f8f6f0;
+}
+
+#teleAll30TableWrap th.num,
+#teleAll30TableWrap td.num {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (width < 600px) {
+  #teleAll30TableWrap table,
+  #teleAll30TableWrap thead,
+  #teleAll30TableWrap tbody,
+  #teleAll30TableWrap tr,
+  #teleAll30TableWrap th,
+  #teleAll30TableWrap td {
+    display: block;
+  }
+  #teleAll30TableWrap thead {
+    display: none;
+  }
+  #teleAll30TableWrap tbody tr {
+    margin-block-end: 10px;
+    border: 1px solid rgba(22, 22, 21, 0.12);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    background: var(--bg-surface);
+  }
+  #teleAll30TableWrap tbody th {
+    position: static;
+    background: transparent;
+    border-bottom: 1px solid rgba(22, 22, 21, 0.08);
+  }
+  #teleAll30TableWrap tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 4px;
+    white-space: normal;
+  }
+  #teleAll30TableWrap tbody td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-size: 11.5px;
+  }
+}
+
+/* --- Grouped Sources & ISRO/NASA Context Cards --- */
+.source-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(22, 22, 21, 0.09);
+}
+.source-group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.source-group-title {
+  margin: 0 0 8px;
+  font: 700 11px/1.2 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+}
+.source-group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 10px;
+}
+.source-item {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.source-item:not(:last-child) {
+  margin-bottom: 8px;
+}
+.source-group-grid .source-item {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.source-item .badge {
+  align-self: flex-start;
+}
+.source-item p {
+  margin: 4px 0 0;
+}
+
+.earth-context-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.earth-context-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.earth-context-card h4 {
+  margin: 0 0 6px;
+  font: 700 13px/1.3 'Inter', sans-serif;
+  color: var(--ink);
+}
+
+/* --- MapLibre GL Light Studio Overrides --- */
+.earth3d-container .maplibregl-ctrl-group {
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(22, 22, 21, 0.16);
+  box-shadow: 0 4px 14px rgba(22, 22, 21, 0.12);
+}
+
+.earth3d-container .maplibregl-ctrl-attrib {
+  background: rgba(255, 253, 249, 0.88);
+  color: var(--ink-secondary);
+  font-size: 10.5px;
+}
+
+.earth3d-container .maplibregl-ctrl-attrib a {
+  color: var(--accent-ink);
+}
+
+.earth3d-marker {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(22, 22, 21, 0.35);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.earth3d-marker.selected {
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.35), 0 4px 12px rgba(22, 22, 21, 0.45);
+}
+
+/* Smooth header pill emphasis on scroll */
+header#mainHeader.scrolled .header-shell {
+  border-color: color-mix(in oklab, var(--accent) 22%, rgba(22, 22, 21, 0.12));
+  box-shadow: 0 12px 32px -12px rgba(22, 22, 21, 0.16);
+}
